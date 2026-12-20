@@ -4,7 +4,7 @@
 
 import { apiRequest } from './fetch';
 import type { SearchResult } from './types';
-import type { ActionResult } from '@sveltejs/kit';
+import type { ActionResult } from '$app/forms';
 
 export async function submitAction(route: string, data: FormData): Promise<ActionResult> {
 	const result = await apiRequest<ActionResult>(`${route}?/update`, {

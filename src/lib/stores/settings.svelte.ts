@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { persistedState } from '$lib/utils/persistedStore.svelte';
 
 class SettingsState {

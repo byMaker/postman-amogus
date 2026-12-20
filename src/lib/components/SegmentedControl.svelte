@@ -13,7 +13,7 @@
 		options, 
 		activeId = $bindable(),
 		name = 'default' 
-	} = $props<{ options: Option[], activeId: string, name?: string }>();
+	}: { options: Option[], activeId: string, name?: string } = $props();
 
 	const [send, receive] = crossfade({
 		duration: d => Math.sqrt(d * 300),

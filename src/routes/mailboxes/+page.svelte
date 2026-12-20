@@ -26,7 +26,7 @@
 
 	let { data, form } = $props();
 
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	let showModal = $state(false);
 	let isEditMode = $state(false);

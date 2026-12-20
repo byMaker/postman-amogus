@@ -4,9 +4,9 @@
 	import EntryModal from '$lib/components/lists/EntryModal.svelte';
 	import CommentPopover from '$lib/components/CommentPopover.svelte';
 	import { invalidateAll, replaceState } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { toast } from '$lib/state/toast.svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { NotePencil, Trash } from 'phosphor-svelte';
 	import { t } from '$lib/i18n';
 	import Tooltip from '$lib/components/Tooltip.svelte';
@@ -39,25 +39,25 @@
 	
 	$effect(() => {
 		if (activeSubTab === undefined) {
-			const storageKey = `list_tab_${$page.url.pathname}`;
+			const storageKey = `list_tab_${page.url.pathname}`;
 			activeSubTab = browser && localStorage.getItem(storageKey) ? localStorage.getItem(storageKey)! : tabs[0]?.id;
 		}
 	});
 
 	$effect(() => {
 		if (browser && activeSubTab) {
-			const storageKey = `list_tab_${$page.url.pathname}`;
+			const storageKey = `list_tab_${page.url.pathname}`;
 			localStorage.setItem(storageKey, activeSubTab);
 		}
 	});
 
 	$effect(() => {
-		const tab = $page.url.searchParams.get('tab');
+		const tab = page.url.searchParams.get('tab');
 		if (tab && activeSubTab !== tab) {
 			activeSubTab = tab;
 		}
 
-		const highlight = $page.url.searchParams.get('highlight');
+		const highlight = page.url.searchParams.get('highlight');
 		if (highlight) {
 			setTimeout(() => {
 				const el = document.getElementById(`row-${highlight}`);
@@ -72,7 +72,7 @@
 							clearInterval(interval);
 							el.style.backgroundColor = '';
 							
-							const newUrl = new URL($page.url);
+							const newUrl = new URL(page.url.href);
 							newUrl.searchParams.delete('highlight');
 							newUrl.searchParams.delete('tab');
 							replaceState(newUrl, {});

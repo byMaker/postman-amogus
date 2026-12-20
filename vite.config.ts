@@ -13,6 +13,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter(),
+			alias: {
+				$lib: 'src/lib'
+			},
 			csrf: {
 				trustedOrigins: ['*']
 			}

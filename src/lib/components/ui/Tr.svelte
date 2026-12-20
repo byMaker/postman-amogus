@@ -6,11 +6,11 @@
 		children,
 		id = null,
 		class: className = ''
-	} = $props<{
+	}: {
 		children?: Snippet;
 		id?: string | null;
 		class?: string;
-	}>();
+	} = $props();
 </script>
 
 <tr 

@@ -14,7 +14,7 @@
 		validationPattern,
 		validationTitle,
 		onSuccess
-	} = $props<{
+	}: {
 		show: boolean;
 		isEditMode: boolean;
 		activeTableKey: string;
@@ -23,7 +23,7 @@
 		validationPattern: string;
 		validationTitle: string;
 		onSuccess?: () => void;
-	}>();
+	} = $props();
 </script>
 
 <Modal bind:show={show} title={isEditMode ? t('modal.edit') : t('modal.add')}>

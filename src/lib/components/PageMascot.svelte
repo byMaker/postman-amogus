@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { fade } from 'svelte/transition';
 
 	let bgImage = $derived.by(() => {
-		const path = $page.url.pathname;
+		const path = page.url.pathname;
 		if (path.startsWith("/mailboxes")) return "url(/scene02.png)";
 		if (path.startsWith("/aliases")) return "url(/scene03.png)";
 		if (path.startsWith("/domains")) return "url(/scene04.png)";
@@ -13,8 +13,8 @@
 	});
 
 	let isVisible = $derived(
-		$page.url.pathname !== "/" && 
-		$page.url.pathname !== "/analytics" && 
+		page.url.pathname !== "/" && 
+		page.url.pathname !== "/analytics" && 
 		bgImage !== ""
 	);
 </script>

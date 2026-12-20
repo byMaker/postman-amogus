@@ -4,11 +4,11 @@
 	import { t } from '$lib/i18n';
 	import { PLACEHOLDERS } from '$lib/constants/placeholders';
 
-	let { comment = $bindable(''), title = '', onsave } = $props<{
+	let { comment = $bindable(''), title = '', onsave }: {
 		comment: string;
 		title?: string;
 		onsave?: (newComment: string) => void;
-	}>();
+	} = $props();
 
 	let isOpen = $state(false);
 	let popoverRef = $state<HTMLDivElement | null>(null);

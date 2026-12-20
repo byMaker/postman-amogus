@@ -7,13 +7,13 @@
 		tooltipContent, 
 		position = 'bottom',
 		align = 'center'
-	} = $props<{
+	}: {
 		text?: string;
 		children: any;
 		tooltipContent?: import('svelte').Snippet;
 		position?: 'top' | 'bottom' | 'left' | 'right';
 		align?: 'left' | 'center' | 'right';
-	}>();
+	} = $props();
 
 	let show = $state(false);
 	let currentPosition = $state<'top' | 'bottom' | 'left' | 'right'>('bottom');

@@ -5,7 +5,7 @@ set -e
 echo "🚀 Starting local test suite..."
 
 echo "📦 Step 0: Installing dependencies..."
-docker compose -f docker-compose.dev.yaml run --rm app npm ci
+docker compose -f docker-compose.dev.yaml run --rm app npm ci --ignore-scripts
 
 echo "📦 Step 1: Bringing up the environment..."
 # Start the database and app containers in detached mode

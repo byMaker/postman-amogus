@@ -65,7 +65,7 @@
 	}
 
 	import { invalidateAll, replaceState } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 
 

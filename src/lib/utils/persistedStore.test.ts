@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { persistedState } from './persistedStore.svelte';
 
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
     browser: true
 }));
 

@@ -11,7 +11,7 @@
 		readonly = false,
 		type = 'text',
 		className = ''
-	} = $props<{
+	}: {
 		value?: string;
 		name?: string;
 		placeholder?: string;
@@ -21,7 +21,7 @@
 		readonly?: boolean;
 		type?: string;
 		className?: string;
-	}>();
+	} = $props();
 
 	let inputRef = $state<HTMLInputElement | null>(null);
 	let errorMsg = $state('');

@@ -8,12 +8,12 @@
 		onDelete,
 		isLast = false,
 		className = ''
-	} = $props<{
+	}: {
 		onEdit?: () => void;
 		onDelete?: () => void;
 		isLast?: boolean;
 		className?: string;
-	}>();
+	} = $props();
 </script>
 
 <td class="flex justify-between items-center lg:table-cell px-2 py-3 lg:px-6 lg:py-5 lg:text-right {isLast ? 'lg:rounded-br-[32px]' : ''} {className}">

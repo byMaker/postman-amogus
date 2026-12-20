@@ -7,13 +7,13 @@
 		class: className = '',
 		sortable = false,
 		align = 'left'
-	} = $props<{
+	}: {
 		children?: Snippet;
 		onclick?: () => void;
 		class?: string;
 		sortable?: boolean;
 		align?: 'left' | 'right' | 'center';
-	}>();
+	} = $props();
 </script>
 
 <th 

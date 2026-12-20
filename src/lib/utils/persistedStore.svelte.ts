@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 export function persistedState<T>(key: string, initialValue: T) {
 	let value = $state(initialValue);

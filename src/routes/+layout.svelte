@@ -53,7 +53,7 @@
 		X
 	} from "phosphor-svelte";
 	import ScrollToTop from "$lib/components/ScrollToTop.svelte";
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 	import { fade, fly } from 'svelte/transition';
 	import { onNavigate } from '$app/navigation';
 	import { t } from '$lib/i18n';
@@ -182,8 +182,8 @@
 			{#each sections as section (section.id)}
 				{@const active =
 					section.path === "/"
-						? $page.url.pathname === "/"
-						: $page.url.pathname.startsWith(section.path)}
+						? page.url.pathname === "/"
+						: page.url.pathname.startsWith(section.path)}
 				{@const Icon = section.icon}
 				<a
 					href={section.path}
@@ -247,8 +247,8 @@
 					{#each sections as section, i (section.id)}
 						{@const active =
 							section.path === "/"
-								? $page.url.pathname === "/"
-								: $page.url.pathname.startsWith(section.path)}
+								? page.url.pathname === "/"
+								: page.url.pathname.startsWith(section.path)}
 						{@const Icon = section.icon}
 						<a
 							href={section.path}

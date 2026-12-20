@@ -1,13 +1,12 @@
 import { db } from '$lib/server/db';
 import { sql } from 'drizzle-orm';
 import type { LayoutServerLoad } from './$types';
-import { env } from '$env/dynamic/private';
+import { DB_NAME } from '$app/env/private';
 
 export const load: LayoutServerLoad = async () => {
 	try {
-		const dbName = env.DB_NAME || 'mail';
 		const [result] = await db.execute(
-			sql`SELECT count(*) as count FROM information_schema.tables WHERE table_schema = ${dbName} AND table_name LIKE 'analytics_%'`
+			sql`SELECT count(*) as count FROM information_schema.tables WHERE table_schema = ${DB_NAME} AND table_name LIKE 'analytics_%'`
 		);
 		const count = (result as unknown as any[])[0]?.count || 0;
 		return {
