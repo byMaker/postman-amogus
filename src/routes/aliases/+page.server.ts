@@ -1,5 +1,6 @@
 import { db } from '$lib/server/db';
 import { aliases, users, domains } from '$lib/server/db/schema';
+import { getFormString, isValidEmail } from '$lib/utils/validation';
 import { eq } from 'drizzle-orm';
 import type { Actions } from './$types';
 
@@ -22,10 +23,17 @@ export async function load() {
 export const actions = {
 	create: async ({ request }) => {
 		const data = await request.formData();
-		const alias = (data.get('alias') as string).trim().toLowerCase();
-		const target = (data.get('target') as string).trim().toLowerCase();
-		const description = data.get('description') as string;
+		const alias = getFormString(data, 'alias').toLowerCase();
+		const target = getFormString(data, 'target').toLowerCase();
+		const description = getFormString(data, 'description');
 		const active = data.get('active') ? 1 : 0;
+
+		if (!isValidEmail(alias) || !isValidEmail(target)) {
+			return { success: false, error: 'Invalid alias or target email address.' };
+		}
+		if (description.length > 255) {
+			return { success: false, error: 'Description must not exceed 255 characters.' };
+		}
 
 		try {
 			// Protection against alias chaining
@@ -54,11 +62,18 @@ export const actions = {
 
 	update: async ({ request }) => {
 		const data = await request.formData();
-		const originalAlias = data.get('originalAlias') as string;
-		const newAlias = (data.get('alias') as string).trim().toLowerCase();
-		const target = (data.get('target') as string).trim().toLowerCase();
-		const description = data.get('description') as string;
+		const originalAlias = getFormString(data, 'originalAlias').toLowerCase();
+		const newAlias = getFormString(data, 'alias').toLowerCase();
+		const target = getFormString(data, 'target').toLowerCase();
+		const description = getFormString(data, 'description');
 		const active = data.get('active') ? 1 : 0;
+
+		if (!isValidEmail(originalAlias) || !isValidEmail(newAlias) || !isValidEmail(target)) {
+			return { success: false, error: 'Invalid alias or target email address.' };
+		}
+		if (description.length > 255) {
+			return { success: false, error: 'Description must not exceed 255 characters.' };
+		}
 
 		try {
 			// Protection against alias chaining
@@ -87,7 +102,11 @@ export const actions = {
 
 	delete: async ({ request }) => {
 		const data = await request.formData();
-		const aliasId = data.get('alias') as string;
+		const aliasId = getFormString(data, 'alias').toLowerCase();
+
+		if (!isValidEmail(aliasId)) {
+			return { success: false, error: 'Invalid alias email address.' };
+		}
 
 		try {
 			await db.delete(aliases).where(eq(aliases.alias, aliasId));

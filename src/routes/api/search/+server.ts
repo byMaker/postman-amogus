@@ -1,13 +1,14 @@
 import { json } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { domains, users, aliases, blackDomains, blackEmails, blackIps, whiteDomains, whiteEmails, whiteIps, dkimRequiredDomains, dnsgBlacklist } from '$lib/server/db/schema';
+import { escapeLike } from '$lib/utils/validation';
 import { like, or } from 'drizzle-orm';
 
 export async function GET({ url }) {
 	const query = url.searchParams.get('q') || '';
 	if (!query || query.length < 2) return json([]);
 
-	const escapedQuery = query.toLowerCase().replace(/[%_\\]/g, '\\$&');
+	const escapedQuery = escapeLike(query.toLowerCase());
 	const pattern = `%${escapedQuery}%`;
 	const results: any[] = [];
 

@@ -1,10 +1,22 @@
 import { db } from '$lib/server/db';
 import { users, domains, quota, aliases, aliasesDomains } from '$lib/server/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { sha512Crypt } from '$lib/server/password';
+import { getFormString, isValidDomain, isValidLocalPart, parseNonNegativeInt } from '$lib/utils/validation';
+import { eq } from 'drizzle-orm';
 import type { Actions } from './$types';
 
 export async function load() {
-	const allUsers = await db.select().from(users);
+	const allUsers = await db.select({
+		id: users.id,
+		fullName: users.fullName,
+		localPart: users.localPart,
+		domain: users.domain,
+		quotaMb: users.quotaMb,
+		quotaMessages: users.quotaMessages,
+		active: users.active,
+		useForAliasesDomains: users.useForAliasesDomains,
+		description: users.description
+	}).from(users);
 	const allDomains = await db.select().from(domains).where(eq(domains.active, 1));
 	const allQuotas = await db.select().from(quota);
 	const allAliases = await db.select().from(aliases);
@@ -31,24 +43,38 @@ export async function load() {
 export const actions = {
 	create: async ({ request }) => {
 		const data = await request.formData();
-		const localPart = (data.get('localPart') as string).trim().toLowerCase();
-		const domain = data.get('domain') as string;
-		const fullName = data.get('fullName') as string;
-		const password = data.get('password') as string;
-		const quotaMb = Number(data.get('quotaMb')) || 0;
-		const quotaMessages = Number(data.get('quotaMessages')) || 0;
-		const description = data.get('description') as string || '';
+		const localPart = getFormString(data, 'localPart').toLowerCase();
+		const domain = getFormString(data, 'domain').toLowerCase();
+		const fullName = getFormString(data, 'fullName');
+		const rawPassword = data.get('password');
+		const password = typeof rawPassword === 'string' ? rawPassword : '';
+		const quotaMb = parseNonNegativeInt(data.get('quotaMb'));
+		const quotaMessages = parseNonNegativeInt(data.get('quotaMessages'));
+		const description = getFormString(data, 'description');
 		const active = data.get('active') ? 1 : 0;
 		const useForAliasesDomains = data.get('useForAliasesDomains') ? 1 : 0;
 
+		if (!isValidLocalPart(localPart) || !isValidDomain(domain)) {
+			return { success: false, error: 'Invalid mailbox address.' };
+		}
+		if (password.length === 0 || password.length > 256) {
+			return { success: false, error: 'Password must be between 1 and 256 characters.' };
+		}
+		if (quotaMb === null || quotaMessages === null) {
+			return { success: false, error: 'Quotas must be non-negative integers.' };
+		}
+		if (fullName.length > 255 || description.length > 255) {
+			return { success: false, error: 'Text fields must not exceed 255 characters.' };
+		}
+
 		try {
-			const passwordHash = sql`ENCRYPT(${password}, CONCAT('$6$', SUBSTRING(SHA(RAND()), -16)))`;
+			const passwordHash = sha512Crypt(password);
 
 			await db.insert(users).values({
 				localPart,
 				domain,
-				fullName: fullName.trim(),
-				password: passwordHash as any,
+				fullName,
+				password: passwordHash,
 				quotaMb,
 				quotaMessages,
 				description,
@@ -64,18 +90,40 @@ export const actions = {
 
 	update: async ({ request }) => {
 		const data = await request.formData();
-		const id = Number(data.get('id'));
-		const fullName = data.get('fullName') as string;
-		const password = data.get('password') as string;
-		const quotaMb = Number(data.get('quotaMb')) || 0;
-		const quotaMessages = Number(data.get('quotaMessages')) || 0;
-		const description = data.get('description') as string || '';
+		const id = Number(getFormString(data, 'id'));
+		const fullName = getFormString(data, 'fullName');
+		const rawPassword = data.get('password');
+		const password = typeof rawPassword === 'string' ? rawPassword : '';
+		const quotaMb = parseNonNegativeInt(data.get('quotaMb'));
+		const quotaMessages = parseNonNegativeInt(data.get('quotaMessages'));
+		const description = getFormString(data, 'description');
 		const active = data.get('active') ? 1 : 0;
 		const useForAliasesDomains = data.get('useForAliasesDomains') ? 1 : 0;
 
+		if (!Number.isInteger(id) || id <= 0) {
+			return { success: false, error: 'Invalid mailbox ID.' };
+		}
+		if (password.length > 256) {
+			return { success: false, error: 'Password must not exceed 256 characters.' };
+		}
+		if (quotaMb === null || quotaMessages === null) {
+			return { success: false, error: 'Quotas must be non-negative integers.' };
+		}
+		if (fullName.length > 255 || description.length > 255) {
+			return { success: false, error: 'Text fields must not exceed 255 characters.' };
+		}
+
 		try {
-			const updateData: any = {
-				fullName: fullName.trim(),
+			const updateData: {
+				fullName: string;
+				quotaMb: number;
+				quotaMessages: number;
+				description: string;
+				active: number;
+				useForAliasesDomains: number;
+				password?: string;
+			} = {
+				fullName,
 				quotaMb,
 				quotaMessages,
 				description,
@@ -83,8 +131,8 @@ export const actions = {
 				useForAliasesDomains
 			};
 
-			if (password && password.trim() !== '') {
-				updateData.password = sql`ENCRYPT(${password}, CONCAT('$6$', SUBSTRING(SHA(RAND()), -16)))`;
+			if (password.length > 0) {
+				updateData.password = sha512Crypt(password);
 			}
 
 			await db.update(users).set(updateData).where(eq(users.id, id));
@@ -97,7 +145,11 @@ export const actions = {
 
 	delete: async ({ request }) => {
 		const data = await request.formData();
-		const id = Number(data.get('id'));
+		const id = Number(getFormString(data, 'id'));
+
+		if (!Number.isInteger(id) || id <= 0) {
+			return { success: false, error: 'Invalid mailbox ID.' };
+		}
 
 		try {
 			await db.delete(users).where(eq(users.id, id));
